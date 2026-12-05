@@ -39,6 +39,12 @@ enum class PluginId {
     FUSED_3D_ORIENTATION,
     FUSED_SURROUNDING,
 
+    // Fused States
+    FUSED_STATE,
+    FUSED_MEDIA_AUDIO,
+    FUSED_NETWORK_RELIABILITY,
+    FUSED_USABILITY,
+
     // Atomic States
     BLE_CONNECTIONS,
     BLE_DISCOVERIES,

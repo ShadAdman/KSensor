@@ -546,6 +546,32 @@ fusedPlugin.fusedSurrounding().collect { response ->
 
 ---
 
+<h1 align="center" style="color: #3B82F6;">⚡ Fused State Plugins</h1>
+
+<p align="center"><i>Higher-level composite plugins that combine system states (audio devices, call state, volume, connectivity, active network, brightness, lock, power save) into smart application-level state intelligence.</i></p>
+
+Dependencies:
+```kotlin
+// Option A: Domain Convenience Facade (Includes all fused state plugins)
+implementation("io.github.shadadman:ksensor-states-fused:version")
+
+// Option B: Atomic Fused State Modules
+implementation("io.github.shadadman:ksensor-state-fused-media:version")
+implementation("io.github.shadadman:ksensor-state-fused-network:version")
+implementation("io.github.shadadman:ksensor-state-fused-usability:version")
+```
+
+### Fused Media & Audio Routing Plugin
+Combines Audio Devices, Call State, and Volume status to determine optimal audio routing (`HEADPHONE_MEDIA`, `BLUETOOTH_AUDIO`, `SPEAKER_PHONE_CALL`, `MUTED_OR_DEFAULT`).
+
+### Fused Network Reliability Plugin
+Combines Connectivity status and Active Network stream to classify connection reliability (`HIGH_SPEED_UNMETERED`, `SECURE_VPN_ACTIVE`, `METERED_CELLULAR`, `OFFLINE`).
+
+### Fused Reader & Night Usability Plugin
+Combines Screen Brightness, Device Lock status, and Power Save state to detect user reading/night modes (`NIGHT_READING_MODE`, `DAYTIME_ACTIVE`, `IDLE_SCREEN_OFF`).
+
+---
+
 ## Basic Usage
 
 1. Register your plugin implementation.

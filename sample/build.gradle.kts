@@ -42,6 +42,7 @@ kotlin {
             implementation(projects.plugins.sensors.interaction)
             implementation(projects.plugins.states.lifecycle)
             implementation(projects.plugins.sensors.fused)
+            implementation(projects.plugins.states.fused)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

@@ -142,6 +142,16 @@ fun Sidebar(onPageSelected: (DocPage) -> Unit) {
                 SidebarItem("Surrounding") { onPageSelected(DocPage.Plugin("Fused Sensors", "Surrounding", "Combines Motion Detector, Location, Light, Barometer, and Noise sensors into environmental state (Indoor/Outdoor, In Vehicle, Elevated), motion state, and noise summary.", "FusedSurrounding(environmentState: Enum, motionState: Enum, isIndoorEstimate: Boolean, noiseLevelSummary: String, confidence: FusedConfidence)", "KSensor.get<FusedSensorPlugin>(PluginId.FUSED_SENSOR)?.fusedSurrounding()?.collect { response -> \n    val env = response.data.environmentState\n    val noise = response.data.noiseLevelSummary\n}", "android.permission.LOCATION\nandroid.permission.RECORD_AUDIO", "NSLocationWhenInUseUsageDescription\nNSMicrophoneUsageDescription")) }
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        SidebarSection("Fused States", Icons.Default.Bolt, titleColor = Color(0xFF3B82F6)) {
+            SidebarSubSection("Composite State Intelligence") {
+                SidebarItem("Media Audio Routing") { onPageSelected(DocPage.Plugin("Fused States", "Media Audio Routing", "Combines Audio Devices, Call State, and Volume status into optimal audio routing (Headphone, Bluetooth Audio, Speaker Phone Call, Default).", "FusedMediaAudio(result: Enum, confidence: FusedConfidence, sources: List<FusedSourceInfo>)", "KSensor.get<FusedStatePlugin>(PluginId.FUSED_STATE)?.mediaAudioRouting()?.collect { response -> \n    val routing = response.data.result\n}", "android.permission.READ_PHONE_STATE\nandroid.permission.BLUETOOTH_CONNECT")) }
+                SidebarItem("Network Reliability") { onPageSelected(DocPage.Plugin("Fused States", "Network Reliability", "Combines Connectivity status and Active Network stream to classify connection reliability (High-Speed Unmetered, Secure VPN, Metered Cellular, Offline).", "FusedNetworkReliability(result: Enum, confidence: FusedConfidence, sources: List<FusedSourceInfo>)", "KSensor.get<FusedStatePlugin>(PluginId.FUSED_STATE)?.networkReliability()?.collect { response -> \n    val reliability = response.data.result\n}", "android.permission.ACCESS_NETWORK_STATE")) }
+                SidebarItem("Reader & Night Usability") { onPageSelected(DocPage.Plugin("Fused States", "Reader & Night Usability", "Combines Screen Brightness, Device Lock status, and Power Save state to detect user reading and night modes.", "FusedUsability(result: Enum, confidence: FusedConfidence, sources: List<FusedSourceInfo>)", "KSensor.get<FusedStatePlugin>(PluginId.FUSED_STATE)?.usabilityState()?.collect { response -> \n    val usability = response.data.result\n}")) }
+            }
+        }
     }
 }
 
