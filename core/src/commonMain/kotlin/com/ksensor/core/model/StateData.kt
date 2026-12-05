@@ -17,7 +17,10 @@ enum class StateType {
     BRIGHTNESS,
     RESOURCES,
     CALL_STATE,
-    SCROLL
+    SCROLL,
+    FUSED_MEDIA_AUDIO,
+    FUSED_NETWORK_RELIABILITY,
+    FUSED_USABILITY
 }
 
 data class BleDevice(val id: String, val name: String, val isAudio: Boolean = false)
@@ -121,4 +124,45 @@ sealed class StateData {
         val verticalPosition: Float,
         val isScrolling: Boolean
     ) : StateData()
+
+    enum class FusedAudioRouting {
+        HEADPHONE_MEDIA,
+        BLUETOOTH_AUDIO,
+        SPEAKER_PHONE_CALL,
+        MUTED_OR_DEFAULT
+    }
+
+    data class FusedMediaAudio(
+        override val result: FusedAudioRouting,
+        override val confidence: FusedConfidence,
+        override val sources: List<FusedSourceInfo>,
+        override val requiredSources: List<PluginId>
+    ) : StateData(), FusedSensorOutput<FusedAudioRouting>
+
+    enum class FusedNetworkReliabilityType {
+        HIGH_SPEED_UNMETERED,
+        SECURE_VPN_ACTIVE,
+        METERED_CELLULAR,
+        OFFLINE
+    }
+
+    data class FusedNetworkReliability(
+        override val result: FusedNetworkReliabilityType,
+        override val confidence: FusedConfidence,
+        override val sources: List<FusedSourceInfo>,
+        override val requiredSources: List<PluginId>
+    ) : StateData(), FusedSensorOutput<FusedNetworkReliabilityType>
+
+    enum class FusedUsabilityType {
+        NIGHT_READING_MODE,
+        DAYTIME_ACTIVE,
+        IDLE_SCREEN_OFF
+    }
+
+    data class FusedUsability(
+        override val result: FusedUsabilityType,
+        override val confidence: FusedConfidence,
+        override val sources: List<FusedSourceInfo>,
+        override val requiredSources: List<PluginId>
+    ) : StateData(), FusedSensorOutput<FusedUsabilityType>
 }

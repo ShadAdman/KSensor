@@ -295,6 +295,26 @@ fun App() {
                         observers = listOf(
                             ObserverSample("Fused Showcase", "Activity, Posture, Spatial Orientation & Context Summary") { FusedSensorShowcase() }
                         )
+                    ),
+                    PluginCatalog(
+                        id = PluginId.FUSED_STATE,
+                        title = "Fused States Plugin",
+                        description = "Composite state intelligence combining Media Audio routing, Network Reliability, and Reader & Night Usability.",
+                        category = CatalogCategory.STATES,
+                        capabilities = listOf("FusedState", "MediaAudio", "NetworkReliability", "Usability"),
+                        dataTypeExamples = listOf(
+                            "FusedMediaAudio(result=HEADPHONE_MEDIA, confidence=FusedConfidence(score=1.0))",
+                            "FusedNetworkReliability(result=HIGH_SPEED_UNMETERED)",
+                            "FusedUsability(result=DAYTIME_ACTIVE)"
+                        ),
+                        permissionNotes = "Requires Bluetooth, Phone State, and Network State permissions where applicable.",
+                        getOrCreatePlugin = {
+                            KSensor.get<com.ksensor.plugins.states.fused.FusedStatePlugin>(PluginId.FUSED_STATE)
+                                ?: com.ksensor.plugins.states.fused.createFusedStatePlugin().also { KSensor.register(it) }
+                        },
+                        observers = listOf(
+                            ObserverSample("Fused States Showcase", "High-level composite state intelligence") { FusedStateShowcase() }
+                        )
                     )
                 )
             }
