@@ -22,8 +22,7 @@ interface FusedStatePlugin : KSensorPlugin {
     override val requiredPermissions: List<Permission>
         get() = listOf(
             Permission.READ_PHONE_STATE,
-            Permission.BLUETOOTH_CONNECT,
-            Permission.ACCESS_NETWORK_STATE
+            Permission.BLUETOOTH
         )
 
     fun mediaAudioRouting(): Flow<KSensorResponse<StateData.FusedMediaAudio>>

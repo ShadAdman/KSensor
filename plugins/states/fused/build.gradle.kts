@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.vanniktechPublish)
 }
 
+base {
+    archivesName.set("ksensor-states-fused")
+}
+
 kotlin {
     android {
         namespace = "com.ksensor.plugins.states.fused"
@@ -24,10 +28,14 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core)
-            api(projects.plugins.states.fused.media)
-            api(projects.plugins.states.fused.network)
-            api(projects.plugins.states.fused.usability)
+            api(project(":plugins:states:fused:media"))
+            api(project(":plugins:states:fused:fusednetwork"))
+            api(project(":plugins:states:fused:usability"))
             implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

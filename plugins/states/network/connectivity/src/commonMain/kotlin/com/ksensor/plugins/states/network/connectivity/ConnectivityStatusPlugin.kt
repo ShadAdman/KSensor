@@ -7,7 +7,7 @@ import com.ksensor.core.model.StateData
 
 interface ConnectivityStatusPlugin : StatePlugin<StateData.ConnectivityStatus> {
     override val id: PluginId get() = PluginId.CONNECTIVITY
-    override val requiredPermissions: List<Permission> get() = emptyList()
+    override val requiredPermissions: List<Permission> get() = listOf(Permission.ACCESS_NETWORK_STATE)
 }
 
 expect fun createConnectivityStatusPlugin(): ConnectivityStatusPlugin

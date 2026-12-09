@@ -23,11 +23,15 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core)
-            implementation(projects.plugins.states.system.brightness)
-            implementation(projects.plugins.states.system.lock)
-            implementation(projects.plugins.states.system.powersave)
+            api(projects.core)
+            api(projects.plugins.states.system.brightness)
+            api(projects.plugins.states.system.lock)
+            api(projects.plugins.states.system.powersave)
             implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

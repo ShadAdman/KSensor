@@ -12,7 +12,8 @@ enum class Permission {
     BODY_SENSORS,
     CAMERA,
     RECORD_AUDIO,
-    READ_PHONE_STATE
+    READ_PHONE_STATE,
+    ACCESS_NETWORK_STATE
 }
 
 enum class PermissionStatus {

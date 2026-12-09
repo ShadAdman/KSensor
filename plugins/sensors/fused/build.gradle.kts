@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.vanniktechPublish)
 }
 
+base {
+    archivesName.set("ksensor-sensors-fused")
+}
+
 kotlin {
     android {
         namespace = "com.ksensor.plugins.sensors.fused"

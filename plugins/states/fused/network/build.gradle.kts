@@ -23,10 +23,14 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core)
-            implementation(projects.plugins.states.network.connectivity)
-            implementation(projects.plugins.states.network.activenetwork)
+            api(projects.core)
+            api(projects.plugins.states.network.connectivity)
+            api(projects.plugins.states.network.activenetwork)
             implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

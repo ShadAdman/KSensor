@@ -9,8 +9,8 @@ import com.ksensor.core.model.FusedSourceInfo
 import com.ksensor.core.model.KSensorResponse
 import com.ksensor.core.model.PluginId
 import com.ksensor.core.model.StateData
-import com.ksensor.plugins.states.bluetooth.audiodevices.AudioDevicesStatusPlugin
-import com.ksensor.plugins.states.bluetooth.audiodevices.createAudioDevicesStatusPlugin
+import com.ksensor.plugins.states.bluetooth.audiodevices.BleAudioDevicesStatusPlugin
+import com.ksensor.plugins.states.bluetooth.audiodevices.createBleAudioDevicesStatusPlugin
 import com.ksensor.plugins.states.network.callstate.CallStateStatusPlugin
 import com.ksensor.plugins.states.network.callstate.createCallStateStatusPlugin
 import com.ksensor.plugins.states.system.volume.VolumeStatusPlugin
@@ -23,11 +23,11 @@ import kotlinx.coroutines.flow.onStart
 
 interface MediaAudioStatePlugin : StatePlugin<StateData.FusedMediaAudio> {
     override val id: PluginId get() = PluginId.FUSED_MEDIA_AUDIO
-    override val requiredPermissions: List<Permission> get() = listOf(Permission.READ_PHONE_STATE, Permission.BLUETOOTH_CONNECT)
+    override val requiredPermissions: List<Permission> get() = listOf(Permission.READ_PHONE_STATE, Permission.BLUETOOTH)
 }
 
 class DefaultMediaAudioStatePlugin(
-    private val audioDevicesPlugin: AudioDevicesStatusPlugin = createAudioDevicesStatusPlugin(),
+    private val audioDevicesPlugin: BleAudioDevicesStatusPlugin = createBleAudioDevicesStatusPlugin(),
     private val callStatePlugin: CallStateStatusPlugin = createCallStateStatusPlugin(),
     private val volumePlugin: VolumeStatusPlugin = createVolumeStatusPlugin()
 ) : MediaAudioStatePlugin {
@@ -44,18 +44,18 @@ class DefaultMediaAudioStatePlugin(
 
     override fun observe(): Flow<KSensorResponse<StateData.FusedMediaAudio>> {
         val audioFlow = audioDevicesPlugin.observe()
-            .catch { emit(KSensorResponse(StateData.BleConnectionStatus(emptyList()))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.BleConnectionStatus>, StateData.BleConnectionStatus?> { it.data }
+            .catch { emit(StateData.BleConnectionStatus(emptyList())) }
             .onStart { emit(null) }
 
         val callFlow = callStatePlugin.observe()
-            .catch { emit(KSensorResponse(StateData.CallStateStatus(StateData.CallStateStatus.CallState.IDLE, false))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.CallStateStatus>, StateData.CallStateStatus?> { it.data }
+            .catch { emit(StateData.CallStateStatus(StateData.CallStateStatus.CallState.IDLE, false)) }
             .onStart { emit(null) }
 
         val volumeFlow = volumePlugin.observe()
-            .catch { emit(KSensorResponse(StateData.VolumeStatus(50))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.VolumeStatus>, StateData.VolumeStatus?> { it.data }
+            .catch { emit(StateData.VolumeStatus(50)) }
             .onStart { emit(null) }
 
         return combine(audioFlow, callFlow, volumeFlow) { audio, call, volume ->
@@ -92,4 +92,4 @@ class DefaultMediaAudioStatePlugin(
     }
 }
 
-expect fun createMediaAudioStatePlugin(): MediaAudioStatePlugin
+fun createMediaAudioStatePlugin(): MediaAudioStatePlugin = DefaultMediaAudioStatePlugin()

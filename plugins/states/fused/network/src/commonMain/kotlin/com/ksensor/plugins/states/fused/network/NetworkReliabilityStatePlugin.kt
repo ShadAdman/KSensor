@@ -41,13 +41,13 @@ class DefaultNetworkReliabilityStatePlugin(
 
     override fun observe(): Flow<KSensorResponse<StateData.FusedNetworkReliability>> {
         val connFlow = connectivityPlugin.observe()
-            .catch { emit(KSensorResponse(StateData.ConnectivityStatus(false))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.ConnectivityStatus>, StateData.ConnectivityStatus?> { it.data }
+            .catch { emit(StateData.ConnectivityStatus(false)) }
             .onStart { emit(null) }
 
         val activeFlow = activeNetworkPlugin.observe()
-            .catch { emit(KSensorResponse(StateData.CurrentActiveNetwork(StateData.CurrentActiveNetwork.ActiveNetwork.NONE))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.CurrentActiveNetwork>, StateData.CurrentActiveNetwork?> { it.data }
+            .catch { emit(StateData.CurrentActiveNetwork(StateData.CurrentActiveNetwork.ActiveNetwork.NONE)) }
             .onStart { emit(null) }
 
         return combine(connFlow, activeFlow) { conn, active ->
@@ -81,4 +81,4 @@ class DefaultNetworkReliabilityStatePlugin(
     }
 }
 
-expect fun createNetworkReliabilityStatePlugin(): NetworkReliabilityStatePlugin
+fun createNetworkReliabilityStatePlugin(): NetworkReliabilityStatePlugin = DefaultNetworkReliabilityStatePlugin()

@@ -44,18 +44,18 @@ class DefaultUsabilityStatePlugin(
 
     override fun observe(): Flow<KSensorResponse<StateData.FusedUsability>> {
         val brightnessFlow = brightnessPlugin.observe()
-            .catch { emit(KSensorResponse(StateData.BrightnessStatus(50))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.BrightnessStatus>, StateData.BrightnessStatus?> { it.data }
+            .catch { emit(StateData.BrightnessStatus(50)) }
             .onStart { emit(null) }
 
         val lockFlow = lockPlugin.observe()
-            .catch { emit(KSensorResponse(StateData.LockStatus(false))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.LockStatus>, StateData.LockStatus?> { it.data }
+            .catch { emit(StateData.LockStatus(false)) }
             .onStart { emit(null) }
 
         val powerSaveFlow = powerSavePlugin.observe()
-            .catch { emit(KSensorResponse(StateData.PowerSaveStatus(false))) }
-            .map { it.data }
+            .map<KSensorResponse<StateData.PowerSaveStatus>, StateData.PowerSaveStatus?> { it.data }
+            .catch { emit(StateData.PowerSaveStatus(false)) }
             .onStart { emit(null) }
 
         return combine(brightnessFlow, lockFlow, powerSaveFlow) { brightness, lock, powerSave ->
@@ -91,4 +91,4 @@ class DefaultUsabilityStatePlugin(
     }
 }
 
-expect fun createUsabilityStatePlugin(): UsabilityStatePlugin
+fun createUsabilityStatePlugin(): UsabilityStatePlugin = DefaultUsabilityStatePlugin()

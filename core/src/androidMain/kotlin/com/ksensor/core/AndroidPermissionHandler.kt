@@ -91,6 +91,7 @@ internal class AndroidPermissionHandler : PermissionHandler {
             Permission.CAMERA -> listOf(Manifest.permission.CAMERA)
             Permission.RECORD_AUDIO -> listOf(Manifest.permission.RECORD_AUDIO)
             Permission.READ_PHONE_STATE -> listOf(Manifest.permission.READ_PHONE_STATE)
+            Permission.ACCESS_NETWORK_STATE -> listOf(Manifest.permission.ACCESS_NETWORK_STATE)
         }
     }
 }

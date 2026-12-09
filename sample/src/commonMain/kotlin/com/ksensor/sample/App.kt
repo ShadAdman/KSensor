@@ -44,6 +44,8 @@ import com.ksensor.plugins.states.network.createNetworkPlugin
 import com.ksensor.plugins.sensors.interaction.createInteractionPlugin
 import com.ksensor.plugins.states.lifecycle.createLifecyclePlugin
 import com.ksensor.plugins.sensors.fused.createFusedSensorPlugin
+import com.ksensor.plugins.states.fused.FusedStatePlugin
+import com.ksensor.plugins.states.fused.createFusedStatePlugin
 
 sealed class Screen {
     object Catalog : Screen()
@@ -309,8 +311,8 @@ fun App() {
                         ),
                         permissionNotes = "Requires Bluetooth, Phone State, and Network State permissions where applicable.",
                         getOrCreatePlugin = {
-                            KSensor.get<com.ksensor.plugins.states.fused.FusedStatePlugin>(PluginId.FUSED_STATE)
-                                ?: com.ksensor.plugins.states.fused.createFusedStatePlugin().also { KSensor.register(it) }
+                            KSensor.get<FusedStatePlugin>(PluginId.FUSED_STATE)
+                                ?: createFusedStatePlugin().also { KSensor.register(it) }
                         },
                         observers = listOf(
                             ObserverSample("Fused States Showcase", "High-level composite state intelligence") { FusedStateShowcase() }
