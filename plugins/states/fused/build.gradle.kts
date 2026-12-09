@@ -39,3 +39,15 @@ kotlin {
         }
     }
 }
+
+afterEvaluate {
+    tasks.matching { it.name == "mergeAndroidMainNativeLibs" }.configureEach {
+        val mediaTask = rootProject.findProject(":plugins:states:fused:media")?.tasks?.findByName("mergeAndroidMainJniLibFolders")
+        if (mediaTask != null) dependsOn(mediaTask)
+        val networkTask = rootProject.findProject(":plugins:states:fused:network")?.tasks?.findByName("mergeAndroidMainJniLibFolders")
+        if (networkTask != null) dependsOn(networkTask)
+        val usabilityTask = rootProject.findProject(":plugins:states:fused:usability")?.tasks?.findByName("mergeAndroidMainJniLibFolders")
+        if (usabilityTask != null) dependsOn(usabilityTask)
+    }
+}
+
