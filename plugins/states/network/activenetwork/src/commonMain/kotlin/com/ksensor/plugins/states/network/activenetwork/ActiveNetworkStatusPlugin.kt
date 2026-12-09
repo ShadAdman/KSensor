@@ -7,7 +7,7 @@ import com.ksensor.core.model.StateData
 
 interface ActiveNetworkStatusPlugin : StatePlugin<StateData.CurrentActiveNetwork> {
     override val id: PluginId get() = PluginId.ACTIVE_NETWORK
-    override val requiredPermissions: List<Permission> get() = emptyList()
+    override val requiredPermissions: List<Permission> get() = listOf(Permission.ACCESS_NETWORK_STATE)
 }
 
 expect fun createActiveNetworkStatusPlugin(): ActiveNetworkStatusPlugin

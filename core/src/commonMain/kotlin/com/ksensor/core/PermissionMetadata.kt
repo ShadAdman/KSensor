@@ -187,4 +187,12 @@ fun Permission.toMetadataList(): List<PermissionMetadata> = when (this) {
             isRequired = true
         )
     )
+
+    Permission.ACCESS_NETWORK_STATE -> listOf(
+        PermissionMetadata(
+            platform = TargetPlatform.ANDROID,
+            permissionName = "android.permission.ACCESS_NETWORK_STATE",
+            isRequired = true
+        )
+    )
 }

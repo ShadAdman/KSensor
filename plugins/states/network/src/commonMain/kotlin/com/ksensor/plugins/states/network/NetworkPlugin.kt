@@ -14,7 +14,7 @@ import com.ksensor.plugins.states.network.connectivity.createConnectivityStatusP
 
 interface NetworkPlugin : KSensorPlugin {
     override val id: PluginId get() = PluginId.NETWORK
-    override val requiredPermissions: List<Permission> get() = listOf(Permission.READ_PHONE_STATE)
+    override val requiredPermissions: List<Permission> get() = listOf(Permission.READ_PHONE_STATE, Permission.ACCESS_NETWORK_STATE)
 
     fun connectivity(): StatePlugin<StateData.ConnectivityStatus>
     fun activeNetwork(): StatePlugin<StateData.CurrentActiveNetwork>

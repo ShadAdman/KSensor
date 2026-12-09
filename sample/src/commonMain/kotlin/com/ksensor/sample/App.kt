@@ -44,6 +44,8 @@ import com.ksensor.plugins.states.network.createNetworkPlugin
 import com.ksensor.plugins.sensors.interaction.createInteractionPlugin
 import com.ksensor.plugins.states.lifecycle.createLifecyclePlugin
 import com.ksensor.plugins.sensors.fused.createFusedSensorPlugin
+import com.ksensor.plugins.states.fused.FusedStatePlugin
+import com.ksensor.plugins.states.fused.createFusedStatePlugin
 
 sealed class Screen {
     object Catalog : Screen()
@@ -294,6 +296,26 @@ fun App() {
                         },
                         observers = listOf(
                             ObserverSample("Fused Showcase", "Activity, Posture, Spatial Orientation & Context Summary") { FusedSensorShowcase() }
+                        )
+                    ),
+                    PluginCatalog(
+                        id = PluginId.FUSED_STATE,
+                        title = "Fused States Plugin",
+                        description = "Composite state intelligence combining Media Audio routing, Network Reliability, and Reader & Night Usability.",
+                        category = CatalogCategory.STATES,
+                        capabilities = listOf("FusedState", "MediaAudio", "NetworkReliability", "Usability"),
+                        dataTypeExamples = listOf(
+                            "FusedMediaAudio(result=HEADPHONE_MEDIA, confidence=FusedConfidence(score=1.0))",
+                            "FusedNetworkReliability(result=HIGH_SPEED_UNMETERED)",
+                            "FusedUsability(result=DAYTIME_ACTIVE)"
+                        ),
+                        permissionNotes = "Requires Bluetooth, Phone State, and Network State permissions where applicable.",
+                        getOrCreatePlugin = {
+                            KSensor.get<FusedStatePlugin>(PluginId.FUSED_STATE)
+                                ?: createFusedStatePlugin().also { KSensor.register(it) }
+                        },
+                        observers = listOf(
+                            ObserverSample("Fused States Showcase", "High-level composite state intelligence") { FusedStateShowcase() }
                         )
                     )
                 )

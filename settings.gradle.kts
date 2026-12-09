@@ -82,6 +82,12 @@ include(":plugins:states:bluetooth")
 include(":plugins:states:bluetooth:connections")
 include(":plugins:states:bluetooth:discoveries")
 include(":plugins:states:bluetooth:audiodevices")
+include(":plugins:states:fused")
+project(":plugins:states:fused").name = "fusedstates"
+include(":plugins:states:fused:media")
+include(":plugins:states:fused:network")
+project(":plugins:states:fused:network").name = "fusednetwork"
+include(":plugins:states:fused:usability")
 
 //include(":bundles:motion")
 //include(":bundles:environment")

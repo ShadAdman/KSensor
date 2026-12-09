@@ -37,93 +37,85 @@ implementation("io.github.shadadman:ksensor-core:version")
 ```
 
 ### Core Module API
+
+The `KSensor` object is organized into focused functional areas:
+
+#### 1. Plugin Registration & Lifecycle
 ```kotlin
 object KSensor {
-    /**
-     * Flag to enable/disable "start on boot" for the entire library.
-     */
-    var startOnBoot: Boolean
 
-    /**
-     * Registers a plugin.
-     * @param startOnBoot If true, this plugin will be marked to start automatically on device boot.
-     */
+    /** Registers a plugin and computes its initial health status diagnostics. */
     fun register(plugin: KSensorPlugin, startOnBoot: Boolean = false)
 
-    /**
-     * Unregisters a plugin.
-     */
+    /** Unregisters a plugin and removes its entry from diagnostics. */
     fun unregister(id: PluginId)
 
-    /**
-     * Marks a plugin to start on boot or removes the mark.
-     */
+    /** Retrieves a registered plugin by its ID. */
+    fun <T : KSensorPlugin> get(id: PluginId): T?
+
+    /** Checks if a plugin is registered. */
+    fun hasPlugin(id: PluginId): Boolean
+
+    /** Marks a plugin to start on boot or removes the mark. */
     fun setStartOnBoot(id: PluginId, enable: Boolean)
 
-    /**
-     * Starts all plugins marked as "start on boot". 
-     * Used only in Application class on Android and to achieve "start on boot" behavior on iOS.
-     */
-    fun start()
+    /** Returns the list of plugin IDs that are marked to start on boot. */
+    fun getStartOnBootPlugins(): Set<PluginId>
 
-    /**
-     * Generates AndroidManifest.xml uses-permission tags snippet for registered or specified plugins.
-     */
+    /** Starts all plugins marked as "start on boot". used only for "start on boot" */
+    fun start()
+}
+```
+
+#### 2. Permission & Manifest Generators
+```kotlin
+object KSensor {
+    /** Permission handler for checking and requesting permissions. */
+    val permissionHandler: PermissionHandler
+
+    /** Generates AndroidManifest.xml permission snippet for registered or specified plugins. */
     fun permissionManifest(
         plugins: List<KSensorPlugin> = getRegisteredPlugins(),
         includeOptional: Boolean = true,
         includeComments: Boolean = true
     ): String
 
-    /**
-     * Generates iOS Info.plist usage description entries snippet for registered or specified plugins.
-     */
+    /** Generates iOS Info.plist permission entries snippet for registered or specified plugins. */
     fun iosInfoPlistEntries(
         plugins: List<KSensorPlugin> = getRegisteredPlugins(),
         includeOptional: Boolean = true,
         includeComments: Boolean = true
     ): String
 
-    /**
-     * Debug utility that prints permission manifest entries for Android and iOS to stdout/console.
-     */
+    /** Debug utility that prints the exact AndroidManifest.xml and iOS Info.plist entries for registered plugins. */
     fun printPermissionManifests(
         plugins: List<KSensorPlugin> = getRegisteredPlugins()
     )
+}
+```
 
-    /**
-     * Retrieves current health and status diagnostics for all registered plugins.
-     */
-    fun diagnostics(): Map<PluginId, PluginDiagnostics>
-
-    /**
-     * Retrieves current diagnostics for a specific plugin ID.
-     */
-    fun diagnostics(id: PluginId): PluginDiagnostics?
-
-    /**
-     * Returns a list of plugin diagnostics matching the given [PluginStatus].
-     */
-    fun filterStatus(status: PluginStatus): List<PluginDiagnostics>
-
-    /**
-     * Live StateFlow emitting updated health diagnostics for all registered plugins.
-     */
+#### 3. Diagnostics & Health Monitoring
+```kotlin
+object KSensor {
+    /** Live StateFlow emitting updated health and status diagnostics for all registered plugins. */
     val diagnosticsFlow: StateFlow<Map<PluginId, PluginDiagnostics>>
 
-    /**
-     * Registers a global diagnostics observer/sink for receiving plugin status updates.
-     */
+    /** Retrieves current diagnostics for all registered plugins. */
+    fun diagnostics(): Map<PluginId, PluginDiagnostics>
+
+    /** Retrieves current diagnostics for a specific plugin ID. */
+    fun diagnostics(id: PluginId): PluginDiagnostics?
+
+    /** Returns a list of plugin diagnostics matching the given [PluginStatus]. */
+    fun filterStatus(status: PluginStatus): List<PluginDiagnostics>
+
+    /** Registers a global diagnostics observer/sink for receiving plugin status updates. */
     fun addDiagnosticsObserver(observer: PluginDiagnosticsObserver)
 
-    /**
-     * Removes a previously registered global diagnostics observer/sink.
-     */
+    /** Removes a previously registered global diagnostics observer/sink. */
     fun removeDiagnosticsObserver(observer: PluginDiagnosticsObserver)
 
-    /**
-     * Re-evaluates permissions and platform availability for registered plugins.
-     */
+    /** Re-evaluates permission state, platform availability, and status for a specific plugin or all registered plugins. */
     fun refreshDiagnostics(id: PluginId? = null)
 }
 ```
@@ -543,6 +535,32 @@ fusedPlugin.fusedSurrounding().collect { response ->
     println("Environment: $env | Noise: $noise | Indoor: $isIndoor")
 }
 ```
+
+---
+
+<h1 align="center" style="color: #3B82F6;">⚡ Fused State Plugins</h1>
+
+<p align="center"><i>Higher-level composite plugins that combine system states (audio devices, call state, volume, connectivity, active network, brightness, lock, power save) into smart application-level state intelligence.</i></p>
+
+Dependencies:
+```kotlin
+// Option A: Domain Convenience Facade (Includes all fused state plugins)
+implementation("io.github.shadadman:ksensor-states-fused:version")
+
+// Option B: Atomic Fused State Modules
+implementation("io.github.shadadman:ksensor-state-fused-media:version")
+implementation("io.github.shadadman:ksensor-state-fused-network:version")
+implementation("io.github.shadadman:ksensor-state-fused-usability:version")
+```
+
+### Fused Media & Audio Routing Plugin
+Combines Audio Devices, Call State, and Volume status to determine optimal audio routing (`HEADPHONE_MEDIA`, `BLUETOOTH_AUDIO`, `SPEAKER_PHONE_CALL`, `MUTED_OR_DEFAULT`).
+
+### Fused Network Reliability Plugin
+Combines Connectivity status and Active Network stream to classify connection reliability (`HIGH_SPEED_UNMETERED`, `SECURE_VPN_ACTIVE`, `METERED_CELLULAR`, `OFFLINE`).
+
+### Fused Reader & Night Usability Plugin
+Combines Screen Brightness, Device Lock status, and Power Save state to detect user reading/night modes (`NIGHT_READING_MODE`, `DAYTIME_ACTIVE`, `IDLE_SCREEN_OFF`).
 
 ---
 
