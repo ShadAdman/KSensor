@@ -42,6 +42,9 @@ kotlin {
 
 afterEvaluate {
     tasks.matching { it.name == "mergeAndroidMainNativeLibs" }.configureEach {
+        val jniTask = tasks.findByName("mergeAndroidMainJniLibFolders")
+        if (jniTask != null) dependsOn(jniTask)
+
         val mediaTask = rootProject.findProject(":plugins:states:fused:media")?.tasks?.findByName("mergeAndroidMainJniLibFolders")
         if (mediaTask != null) dependsOn(mediaTask)
         val networkTask = rootProject.findProject(":plugins:states:fused:network")?.tasks?.findByName("mergeAndroidMainJniLibFolders")
