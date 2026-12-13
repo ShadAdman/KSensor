@@ -28,7 +28,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Build WASM Documentation
-        run: ./gradlew :doc:wasmJsBrowserDistribution
+        run: ./gradlew :doc:wasmJsBrowserDistribution --no-configuration-cache
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
