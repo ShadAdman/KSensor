@@ -40,19 +40,3 @@ kotlin {
     }
 }
 
-tasks.configureEach {
-    if (name == "mergeAndroidMainNativeLibs") {
-        dependsOn("mergeAndroidMainJniLibFolders")
-
-        rootProject.findProject(":plugins:states:fused:media")?.let { p ->
-            dependsOn(p.tasks.matching { it.name == "mergeAndroidMainJniLibFolders" })
-        }
-        rootProject.findProject(":plugins:states:fused:network")?.let { p ->
-            dependsOn(p.tasks.matching { it.name == "mergeAndroidMainJniLibFolders" })
-        }
-        rootProject.findProject(":plugins:states:fused:usability")?.let { p ->
-            dependsOn(p.tasks.matching { it.name == "mergeAndroidMainJniLibFolders" })
-        }
-    }
-}
-
