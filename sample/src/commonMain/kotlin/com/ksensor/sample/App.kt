@@ -40,6 +40,7 @@ import com.ksensor.plugins.sensors.fused.FusedSensorPlugin
 import com.ksensor.plugins.states.bluetooth.createBluetoothPlugin
 import com.ksensor.plugins.states.system.createSystemPlugin
 import com.ksensor.sample.diagnostics.DiagnosticsSample
+import com.ksensor.sample.export.ExportDataScreen
 import com.ksensor.plugins.states.network.createNetworkPlugin
 import com.ksensor.plugins.sensors.interaction.createInteractionPlugin
 import com.ksensor.plugins.states.lifecycle.createLifecyclePlugin
@@ -53,6 +54,7 @@ sealed class Screen {
     object ManifestGenerator : Screen()
     object LiveBenchmark : Screen()
     object Diagnostics : Screen()
+    data class ExportData(val pluginId: PluginId? = null) : Screen()
 }
 
 enum class CatalogCategory { SENSORS, STATES }
@@ -328,13 +330,16 @@ fun App() {
                         onSelectPlugin = { item -> currentScreen = Screen.PluginDetail(item) },
                         onOpenManifestGenerator = { currentScreen = Screen.ManifestGenerator },
                         onOpenBenchmark = { currentScreen = Screen.LiveBenchmark },
-                        onOpenDiagnostics = { currentScreen = Screen.Diagnostics }
+                        onOpenDiagnostics = { currentScreen = Screen.Diagnostics },
+                        onOpenExport = { currentScreen = Screen.ExportData() }
                     )
                 }
                 is Screen.PluginDetail -> {
-                    PluginDetailScreen(screen.pluginCatalog) {
-                        currentScreen = Screen.Catalog
-                    }
+                    PluginDetailScreen(
+                        pluginCatalog = screen.pluginCatalog,
+                        onBack = { currentScreen = Screen.Catalog },
+                        onExport = { currentScreen = Screen.ExportData(screen.pluginCatalog.id) }
+                    )
                 }
                 is Screen.ManifestGenerator -> {
                     ManifestGeneratorScreen(catalogItems) {
@@ -345,6 +350,12 @@ fun App() {
                     LiveBenchmarkScreen {
                         currentScreen = Screen.Catalog
                     }
+                }
+                is Screen.ExportData -> {
+                    ExportDataScreen(
+                        initialPluginId = screen.pluginId,
+                        onBack = { currentScreen = Screen.Catalog }
+                    )
                 }
                 is Screen.Diagnostics -> {
                     Scaffold(
@@ -375,7 +386,8 @@ fun CatalogScreen(
     onSelectPlugin: (PluginCatalog) -> Unit,
     onOpenManifestGenerator: () -> Unit,
     onOpenBenchmark: () -> Unit,
-    onOpenDiagnostics: () -> Unit
+    onOpenDiagnostics: () -> Unit,
+    onOpenExport: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<CatalogCategory?>(null) }
@@ -399,6 +411,9 @@ fun CatalogScreen(
             TopAppBar(
                 title = { Text("KSensor Plugin Catalog") },
                 actions = {
+                    TextButton(onClick = onOpenExport) {
+                        Text("Export", color = MaterialTheme.colors.onPrimary)
+                    }
                     TextButton(onClick = onOpenDiagnostics) {
                         Text("Health", color = MaterialTheme.colors.onPrimary)
                     }
@@ -541,7 +556,11 @@ fun FilterChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> 
 }
 
 @Composable
-fun PluginDetailScreen(pluginCatalog: PluginCatalog, onBack: () -> Unit) {
+fun PluginDetailScreen(
+    pluginCatalog: PluginCatalog,
+    onBack: () -> Unit,
+    onExport: () -> Unit
+) {
     val plugin = remember(pluginCatalog) { pluginCatalog.getOrCreatePlugin() }
     val requiredPermissions = plugin.requiredPermissions
 
@@ -558,6 +577,11 @@ fun PluginDetailScreen(pluginCatalog: PluginCatalog, onBack: () -> Unit) {
                 navigationIcon = {
                     TextButton(onClick = onBack) {
                         Text("← Back", color = MaterialTheme.colors.onPrimary)
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onExport) {
+                        Text("Export", color = MaterialTheme.colors.onPrimary)
                     }
                 }
             )

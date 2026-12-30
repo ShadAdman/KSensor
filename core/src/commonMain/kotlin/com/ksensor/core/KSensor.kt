@@ -1,6 +1,8 @@
 package com.ksensor.core
 
 import com.ksensor.core.benchmark.BenchmarkMonitor
+import com.ksensor.core.export.ObservationRecorder
+import com.ksensor.core.export.SensorExporters
 import com.ksensor.core.model.PluginId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +63,16 @@ object KSensor {
      * Live telemetry collector and benchmark monitor for KSensor.
      */
     val benchmark: BenchmarkMonitor get() = BenchmarkMonitor
+
+    /**
+     * Shared observation recorder for capturing and exporting recent sensor and state events.
+     */
+    val recorder: ObservationRecorder = ObservationRecorder()
+
+    /**
+     * Built-in exporters and delivery helpers for JSON, CSV, and structured event streams.
+     */
+    val exporters: SensorExporters get() = SensorExporters
 
     /**
      * Registers a plugin and computes its initial health status diagnostics.
